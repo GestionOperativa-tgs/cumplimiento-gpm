@@ -15,6 +15,7 @@ Pestaña **Vista anual**. Tiene botones por agrupación de temas y, dentro de ca
   - • Por vencer.
   - – Excedente sobre la frecuencia (no cuenta).
 - Las reprogramaciones que pasan al año siguiente se muestran en la última columna.
+- **OM involucradas:** debajo del N° de plan y del equipo se listan las OM de esa fila, para buscarlas en SAP. El color indica el estado: verde = cerrada, naranja = reprogramada, azul = pendiente, gris = otro estado. Al pasar el mouse se ve el estatus SAP y las fechas de inicio y fin. El buscador también encuentra por N° de OM y el CSV trae la columna OM.
 - El Resumen incluye un panel de cumplimiento por agrupación que lleva a esta vista.
 
 ## Margen de cierre (mes en curso)

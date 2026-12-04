@@ -236,6 +236,11 @@
   .mk.fut{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent-strong);}
   .mk.exc{background:#E3E7EC;color:#5B6474;}
   .mk sup{font-size:9px;margin-left:1px;}
+  .yr-oms{font-size:11px;color:var(--text-faint);line-height:1.35;margin-top:2px;}
+  .yr-oms .om{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:10.5px;padding:0 4px;border-radius:3px;background:var(--neutral-chip);color:var(--text-muted);white-space:nowrap;cursor:text;user-select:all;}
+  .yr-oms .om.ok{background:var(--success-soft);color:var(--success);}
+  .yr-oms .om.rep{background:var(--warning-soft);color:var(--warning);}
+  .yr-oms .om.pen{background:var(--accent-soft);color:var(--accent-strong);}
   .nxt{font-size:10.5px;color:var(--warning);font-weight:600;white-space:nowrap;}
   @media (max-width:980px){.agr-bar{grid-template-columns:repeat(2,minmax(0,1fr));}}
   @media (max-width:560px){.agr-bar{grid-template-columns:1fr;}}
@@ -1412,7 +1417,7 @@ function renderAnual(){
         ${temas.map(t => { const x = agg(plsG.filter(p => p.tema === t)); return `<button class="chip-btn${f.tema === t ? " active" : ""}" data-t="${esc(t)}">${esc(t)}<span class="pct ${nivel(x.pct)}">${pctTxt(x.pct)}</span></button>`; }).join("")}
       </div>
       <div class="filters">
-        <input type="search" id="aQ" placeholder="Buscar plan, actividad o equipo" value="${esc(f.q)}" aria-label="Buscar">
+        <input type="search" id="aQ" placeholder="Buscar plan, OM, actividad o equipo" value="${esc(f.q)}" aria-label="Buscar">
         <select id="aEst" aria-label="Estado">
           <option value="">Todas las filas</option>
           <option value="pend"${f.est === "pend" ? " selected" : ""}>Con vencidos sin cerrar</option>
@@ -1445,11 +1450,23 @@ function renderAnual(){
   $("csvAnual").addEventListener("click", () => csvAnual(filtrarAnual(filas, f)));
   tablaAnual(filas, f);
 }
+/* OM involucradas en una fila (plan · equipo), únicas y en orden, para verificarlas en SAP */
+function omsFila(r){
+  const vistos = new Map();
+  r.ll.forEach(l => l.oms.forEach(o => { if (o.om && !vistos.has(o.om)) vistos.set(o.om, o); }));
+  return [...vistos.values()].sort((a, b) => (a.fi || "").localeCompare(b.fi || "") || a.om.localeCompare(b.om));
+}
+const OM_CLS = { CERRADA: "ok", REPROGRAMADA: "rep", PENDIENTE: "pen" };
+function htmlOms(r){
+  const os = omsFila(r);
+  if (!os.length) return "";
+  return `<div class="yr-oms">OM ${os.map(o => `<span class="om ${OM_CLS[o.est] || ""}" title="${esc(`OM ${o.om} · ${o.sint ? "relevamiento nov-2026" : (o.sap || o.est)}${o.fi ? " · inicio " + fmtF(o.fi) : ""}${o.ff ? " · fin " + fmtF(o.ff) : ""}`)}">${esc(o.om)}</span>`).join(" ")}</div>`;
+}
 function filtrarAnual(filas, f){
   const q = nf(f.q.trim());
   const tiene = (r, t) => r.meses.some(ms => ms.some(m => m.t === t));
   return filas.filter(r =>
-    (!q || nf(`${r.p.plan} ${r.desc} ${r.p.desc} ${r.eq}`).includes(q)) &&
+    (!q || nf(`${r.p.plan} ${r.desc} ${r.p.desc} ${r.eq} ${omsFila(r).map(o => o.om).join(" ")}`).includes(q)) &&
     (!f.est || (f.est === "pend" ? tiene(r, "bad") : f.est === "rep" ? tiene(r, "rep") : !tiene(r, "bad") && !tiene(r, "rep") && r.ll.length)));
 }
 function tablaAnual(filas, f){
@@ -1469,7 +1486,7 @@ function tablaAnual(filas, f){
       }
       const pct = r.venc ? r.cum / r.venc : null;
       h += `<tr><td class="info"><div class="act">${esc(r.desc)}</div>
-          <div class="act-meta"><span class="mono">${esc(r.p.plan)}</span>${r.eq ? ` · <span class="mono">${esc(r.eq)}</span>` : ""} · ${esc(r.p.tipo)}${r.ll.length ? "" : ` · <span class="caso warn">${esc(r.p.caso)}</span>`}</div></td>
+          <div class="act-meta"><span class="mono">${esc(r.p.plan)}</span>${r.eq ? ` · <span class="mono">${esc(r.eq)}</span>` : ""} · ${esc(r.p.tipo)}${r.ll.length ? "" : ` · <span class="caso warn">${esc(r.p.caso)}</span>`}</div>${htmlOms(r)}</td>
         <td class="l" style="font-size:11px;white-space:nowrap">${esc(r.gp || "—")}</td><td style="font-size:11.5px">${esc(r.p.frecTxt)}</td>` +
         r.meses.map((ms, i) => `<td class="mo${i === cm ? " curm" : ""}">${celdaAnual(ms)}</td>`).join("") +
         `<td style="font-weight:600;color:${color(pct)}">${pctTxt(pct)}</td><td class="l">${r.sig ? `<span class="nxt">↻ ${fmtF(r.sig)}/${r.sig.slice(2, 4)}</span>` : ""}</td></tr>`;
@@ -1479,8 +1496,8 @@ function tablaAnual(filas, f){
 function csvAnual(filas){
   const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
   const NOM = { ok: "Cumplido", bad: "Vencido sin cerrar", rep: "Reprogramado", orig: "Programado (reprogramado)", mov: "Programado (cumplido después)", fut: "Pendiente / por vencer", exc: "Excedente" };
-  const rows = [["Agrupación", "Tema", "N° Plan", "Situación", "Actividad", "Equipo/Ubicación", "Sector", "Frecuencia"].concat(MS, ["Vencidos", "Cumplidos", "Pasa al año siguiente"])]
-    .concat(filas.map(r => [state.agr, r.p.tema, r.p.plan, r.p.caso, r.desc, r.eq, r.gp, r.p.frecTxt]
+  const rows = [["Agrupación", "Tema", "N° Plan", "Situación", "Actividad", "Equipo/Ubicación", "OM", "Sector", "Frecuencia"].concat(MS, ["Vencidos", "Cumplidos", "Pasa al año siguiente"])]
+    .concat(filas.map(r => [state.agr, r.p.tema, r.p.plan, r.p.caso, r.desc, r.eq, omsFila(r).map(o => o.om).join(", "), r.gp, r.p.frecTxt]
       .concat(r.meses.map(ms => ms.map(m => NOM[m.t]).join(" + ")), [r.venc, r.cum, r.sig])));
   const blob = new Blob(["﻿" + rows.map(r => r.map(q).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
   const el = document.createElement("a"); el.href = URL.createObjectURL(blob);
