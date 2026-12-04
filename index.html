@@ -468,6 +468,12 @@ const RELEV_ANIO = "2026";
 /* PLANES EXCLUIDOS EN FORMA PERMANENTE (cualquier año y cualquier bajada de SAP)
    No son tareas programables de O&M: no se muestran ni cuentan, y sus OM salen también del backlog.
    Para sumar uno, agregar { plan, motivo }. */
+/* FRECUENCIAS AJUSTADAS EN FORMA PERMANENTE: prevalecen sobre la columna Frecuencia de la hoja Planes,
+   aunque se vuelva a pegar la bajada de SAP. Para sumar uno, agregar plan: "frecuencia". */
+const FRECUENCIA_AJUSTADA = {
+  "31407": "anual", "31408": "anual", "31409": "anual", "31410": "anual"   // electrocompresores de aire EC-4001/4002/4011/4012 (dic-2026: de cuatrimestral a anual)
+};
+
 const PLANES_EXCLUIDOS = [
   { plan: "31797", motivo: "Visita obligatoria a punto de recepción: auditoría del ente regulador sin programa de visitas (se avisa con una semana y se registra fuera de plan). Plan a eliminar en SAP." }
 ];
@@ -652,7 +658,7 @@ function construir(){
     if (rvElim.has(p)){ eliminados.add(p); return; }                     // relevamiento: eliminar del tablero
     if (rvDif.has(p)){ if (!diferidos.has(p)) diferidos.set(p, { plan: p, desc: String(pick(r, "Descripción", "Descripcion")), tema: temaDe(r), oms: 0 }); return; }
     if (obs.includes("eliminar") && !rvActivos.has(p)){ eliminados.add(p); return; }          // actividad obsoleta
-    const frec = nf(pick(r, "Frecuencia a usar", "Frecuencia", "Frecuencia SAP"));
+    const frec = FRECUENCIA_AJUSTADA[p] || nf(pick(r, "Frecuencia a usar", "Frecuencia", "Frecuencia SAP"));
     const prox = String(pick(r, "Próxima actividad", "Proxima actividad")).trim().slice(0, 4);
     if (PLURI.includes(frec) && /^\d{4}$/.test(prox) && prox !== A && !rvActivos.has(p)){    // no le toca este año
       if (!planes.has(p)) sinActividad.set(p, { plan: p, desc: String(pick(r, "Descripción", "Descripcion")), frec, prox, tema: temaDe(r), oms: [] });

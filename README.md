@@ -58,3 +58,9 @@ Los planes que generan una OM por equipo traen una fila por equipo en la hoja de
 La constante `PLANES_EXCLUIDOS` (al principio del script) lista los planes que nunca se consideran, en cualquier año y con cualquier bajada de SAP: no se muestran, no cuentan en el cumplimiento y sus OM salen del backlog. A diferencia del relevamiento, no depende de `RELEV_ANIO`.
 
 - **31797** · Visita obligatoria a punto de recepción: es una auditoría del ente regulador. No tiene programa de visitas, se avisa con una semana de anticipación y se registra fuera de plan. Plan a eliminar en SAP.
+
+## Frecuencias ajustadas en forma permanente
+
+La constante `FRECUENCIA_AJUSTADA` fija la frecuencia de un plan por encima de la columna Frecuencia de la hoja Planes, para que el ajuste no se pierda si se vuelve a pegar la bajada de SAP.
+
+- **31407, 31408, 31409 y 31410** (electrocompresores de aire EC-4001, EC-4002, EC-4011 y EC-4012): anual en lugar de cuatrimestral (dic-2026). También se corrigió en la hoja Planes.
