@@ -52,3 +52,9 @@ La constante `RELEVAMIENTO` (al principio del script) carga el relevamiento "Obs
 ## Cumplimiento por equipo (dic-2026)
 
 Los planes que generan una OM por equipo traen una fila por equipo en la hoja de planes, y la frecuencia se aplica a cada equipo por separado. Si las OM cerradas de un equipo ya cubren lo que exige la frecuencia (por ejemplo, un plan anual con una OM cerrada en el año), las demás OM abiertas de ese equipo quedan como excedentes: no cuentan como vencidas ni como pendientes, y el equipo queda al 100 %. En la Vista anual esas OM se ven en gris y tachadas, con la marca – en su mes. Lo que el relevamiento de planes confirma como pendiente se respeta.
+
+## Planes excluidos en forma permanente
+
+La constante `PLANES_EXCLUIDOS` (al principio del script) lista los planes que nunca se consideran, en cualquier año y con cualquier bajada de SAP: no se muestran, no cuentan en el cumplimiento y sus OM salen del backlog. A diferencia del relevamiento, no depende de `RELEV_ANIO`.
+
+- **31797** · Visita obligatoria a punto de recepción: es una auditoría del ente regulador. No tiene programa de visitas, se avisa con una semana de anticipación y se registra fuera de plan. Plan a eliminar en SAP.

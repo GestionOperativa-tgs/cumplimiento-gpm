@@ -464,6 +464,13 @@ const OM_ANULADAS = new Set([
    OM del mismo plan y ubicación en el año quedan reemplazadas. Sin N° de OM, el ajuste es por plan.
    ========================================================= */
 const RELEV_ANIO = "2026";
+
+/* PLANES EXCLUIDOS EN FORMA PERMANENTE (cualquier año y cualquier bajada de SAP)
+   No son tareas programables de O&M: no se muestran ni cuentan, y sus OM salen también del backlog.
+   Para sumar uno, agregar { plan, motivo }. */
+const PLANES_EXCLUIDOS = [
+  { plan: "31797", motivo: "Visita obligatoria a punto de recepción: auditoría del ente regulador sin programa de visitas (se avisa con una semana y se registra fuera de plan). Plan a eliminar en SAP." }
+];
 const RELEVAMIENTO = [
   { plan: "31095", ut: "TERC-NKTS", om: "", accion: "eliminar", fecha: "", nota: "No lanzado · Eliminar del tablero" },
   { plan: "31103", ut: "TERC-NKTS", om: "", accion: "eliminar", fecha: "", nota: "No lanzado · Eliminar del tablero" },
@@ -533,8 +540,7 @@ const RELEVAMIENTO = [
   { plan: "31397", ut: "TERC-NKTS-AB-ME-PM1002-6000", om: "", accion: "eliminar", fecha: "", nota: "Plan Bloqueado · Eliminar del tablero" },
   { plan: "31418", ut: "TERC-NKTS-DE-ME-PM1003", om: "", accion: "eliminar", fecha: "", nota: "No lanzado · Eliminar del tablero" },
   { plan: "31420", ut: "TERC-NKTS-DE-ME-PM1004", om: "", accion: "eliminar", fecha: "", nota: "No lanzado · Eliminar del tablero" },
-  { plan: "31524", ut: "CCSA-04000", om: "", accion: "eliminar", fecha: "", nota: "No lanzado · Eliminar del tablero" },
-  { plan: "31797", ut: "TERC-NKTS-FG-ME-PM1003", om: "", accion: "eliminar", fecha: "", nota: "Auditoría del ente regulador sin programa (se avisa con una semana y se registra fuera de plan) · Eliminar del tablero" }
+  { plan: "31524", ut: "CCSA-04000", om: "", accion: "eliminar", fecha: "", nota: "No lanzado · Eliminar del tablero" }
 
 ];
 const nf = (s) => String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -629,7 +635,7 @@ function construir(){
   /* Relevamiento nov-2026 (solo para su año) */
   const RV = A === RELEV_ANIO ? RELEVAMIENTO : [];
   const nut = (u) => String(u || "").trim().toUpperCase();
-  const rvElim = new Set(RV.filter(x => x.accion === "eliminar").map(x => x.plan));
+  const rvElim = new Set(RV.filter(x => x.accion === "eliminar").map(x => x.plan).concat(PLANES_EXCLUIDOS.map(x => x.plan)));
   const rvDif = new Set(RV.filter(x => x.accion === "2027").map(x => x.plan));
   const rvOM = new Map(RV.filter(x => x.om && (x.accion === "realizado" || x.accion === "pendiente")).map(x => [x.om, x]));
   const rvPlan = new Map(RV.filter(x => !x.om && (x.accion === "realizado" || x.accion === "pendiente")).map(x => [x.plan, x]));
