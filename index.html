@@ -240,6 +240,7 @@
   .yr-oms .om{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:10.5px;padding:0 4px;border-radius:3px;background:var(--neutral-chip);color:var(--text-muted);white-space:nowrap;cursor:text;user-select:all;}
   .yr-oms .om.ok{background:var(--success-soft);color:var(--success);}
   .yr-oms .om.rep{background:var(--warning-soft);color:var(--warning);}
+  .yr-oms .om.exc{background:#E3E7EC;color:#8A93A3;text-decoration:line-through;}
   .yr-oms .om.pen{background:var(--accent-soft);color:var(--accent-strong);}
   .nxt{font-size:10.5px;color:var(--warning);font-weight:600;white-space:nowrap;}
   @media (max-width:980px){.agr-bar{grid-template-columns:repeat(2,minmax(0,1fr));}}
@@ -750,6 +751,31 @@ function construir(){
       else if (!PLURI.includes(f)) horas = true;
     });
     if (nPluri){ const e = pl.proxAnio ? nPluri : (llam.length ? Math.min(nPluri, itemsConLl) : 0); esp += e; espCorte += e; }
+
+    /* Cumplimiento por equipo (dic-2026)
+       Los planes que generan una OM por equipo traen una fila por equipo en la hoja de planes, así que la
+       frecuencia se aplica a cada equipo por separado. Si las OM cerradas de un equipo ya cubren lo que exige
+       la frecuencia (p. ej. plan anual con una OM cerrada), las otras OM abiertas de ese equipo en el año
+       quedan como excedentes: no cuentan como vencidas ni pendientes y el equipo queda al 100 %.
+       Lo confirmado como pendiente por el relevamiento de planes se respeta. */
+    const fU = [...new Set(pl.frecs)];
+    let reqIt = 0, reqItAnio = 0;
+    fU.forEach(f => {
+      if (PER[f]){ reqIt += Math.min(PER[f], Math.ceil(PER[f] * frac - 1e-9)); reqItAnio += PER[f]; }
+      else if (PLURI.includes(f)){ reqIt++; reqItAnio++; }
+    });
+    if (reqIt > 0){
+      const porIt = new Map();
+      llam.forEach(l => { const r = porIt.get(l.item) || []; r.push(l); porIt.set(l.item, r); });
+      porIt.forEach(ls => {
+        const cerr = ls.filter(l => l.cuenta && l.cumplido);
+        const cerrV = cerr.filter(l => l.vencido).length;
+        const cubre = (l) => { l.exced = true; l.cuenta = false; l.cubierto = cerr.map(x => x.oms.find(o => o.est.includes("CERRADA"))).filter(Boolean).map(o => o.om); };
+        ls.filter(l => l.cuenta && !l.cumplido && !l.oms.some(o => o.relev)).forEach(l => {
+          if (l.vencido ? cerrV >= reqIt : cerr.length >= reqItAnio) cubre(l);
+        });
+      });
+    }
 
     /* Tope por frecuencia validada (revisión oct-2026)
        - Si las OM cerradas ya cubren lo que exige la frecuencia al corte, el plan está al 100 %.
@@ -1315,7 +1341,9 @@ function marcasLlamado0(l){
   const A = String(M.C.anio);
   const oms = l.oms.map(o => o.om).join(", ");
   const base = `${MS[l.mes]} · OM ${oms}`;
-  if (l.exced) return [{ mes: l.mes, t: "exc", tit: `${base} · excedente sobre la frecuencia (no cuenta)` }];
+  if (l.exced) return [{ mes: l.mes, t: "exc", tit: l.cubierto && l.cubierto.length
+    ? `${base} · el equipo ya cumplió la frecuencia con la OM ${l.cubierto.join(", ")} (no cuenta)`
+    : `${base} · excedente sobre la frecuencia (no cuenta)` }];
   if (l.cumplido){
     const o = l.oms.filter(x => x.est.includes("CERRADA")).sort((a, b) => (a.ff || a.fi).localeCompare(b.ff || b.fi))[0];
     const f = o.ff && o.ff >= o.fi ? o.ff : o.fi;
@@ -1460,7 +1488,8 @@ const OM_CLS = { CERRADA: "ok", REPROGRAMADA: "rep", PENDIENTE: "pen" };
 function htmlOms(r){
   const os = omsFila(r);
   if (!os.length) return "";
-  return `<div class="yr-oms">OM ${os.map(o => `<span class="om ${OM_CLS[o.est] || ""}" title="${esc(`OM ${o.om} · ${o.sint ? "relevamiento nov-2026" : (o.sap || o.est)}${o.fi ? " · inicio " + fmtF(o.fi) : ""}${o.ff ? " · fin " + fmtF(o.ff) : ""}`)}">${esc(o.om)}</span>`).join(" ")}</div>`;
+  const exc = new Set(r.ll.filter(l => l.exced).flatMap(l => l.oms.map(o => o.om)));
+  return `<div class="yr-oms">OM ${os.map(o => `<span class="om ${exc.has(o.om) ? "exc" : OM_CLS[o.est] || ""}" title="${esc(`OM ${o.om} · ${o.sint ? "relevamiento nov-2026" : (o.sap || o.est)}${exc.has(o.om) ? " · no cuenta (el equipo ya cumplió la frecuencia o excede lo exigido)" : ""}${o.fi ? " · inicio " + fmtF(o.fi) : ""}${o.ff ? " · fin " + fmtF(o.ff) : ""}`)}">${esc(o.om)}</span>`).join(" ")}</div>`;
 }
 function filtrarAnual(filas, f){
   const q = nf(f.q.trim());

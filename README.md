@@ -48,3 +48,7 @@ La constante `RELEVAMIENTO` (al principio del script) carga el relevamiento "Obs
 - Si el relevamiento trae N° de OM, el ajuste es por equipo: esa OM representa al equipo y las otras OM del mismo plan y ubicación técnica en el año quedan reemplazadas. Sin N° de OM, el ajuste es por plan, y si no hay OM en la bajada se agrega un llamado "s/OM".
 - Lo confirmado por el relevamiento no se toma como excedente sobre la frecuencia.
 - En la Vista anual las marcas ajustadas llevan un asterisco (*), y el detalle se ve al pasar el mouse. En Control de datos hay un panel con cada fila del relevamiento y la OM con que quedó en el tablero.
+
+## Cumplimiento por equipo (dic-2026)
+
+Los planes que generan una OM por equipo traen una fila por equipo en la hoja de planes, y la frecuencia se aplica a cada equipo por separado. Si las OM cerradas de un equipo ya cubren lo que exige la frecuencia (por ejemplo, un plan anual con una OM cerrada en el año), las demás OM abiertas de ese equipo quedan como excedentes: no cuentan como vencidas ni como pendientes, y el equipo queda al 100 %. En la Vista anual esas OM se ven en gris y tachadas, con la marca – en su mes. Lo que el relevamiento de planes confirma como pendiente se respeta.
