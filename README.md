@@ -24,7 +24,7 @@ Con el corte **Hoy**, un llamado del mes en curso que todavía no se cerró se c
 
 - Vencen los llamados programados hasta el último día del mes anterior.
 - Con el corte **Cierre de mes**, vence todo lo programado hasta el último día de ese mes.
-- El mismo criterio se aplica al backlog y al tablero de seguimiento (jostt).
+- El mismo criterio se aplica al backlog y a la pestaña Seguimiento OM.
 
 ## Planes sin OM en el año
 
@@ -64,3 +64,13 @@ La constante `PLANES_EXCLUIDOS` (al principio del script) lista los planes que n
 La constante `FRECUENCIA_AJUSTADA` fija la frecuencia de un plan por encima de la columna Frecuencia de la hoja Planes, para que el ajuste no se pierda si se vuelve a pegar la bajada de SAP.
 
 - **31407, 31408, 31409 y 31410** (electrocompresores de aire EC-4001, EC-4002, EC-4011 y EC-4012): anual en lugar de cuatrimestral (dic-2026). También se corrigió en la hoja Planes.
+
+## Seguimiento OM (dic-2026)
+
+La pestaña **Seguimiento OM** reemplaza al tablero `jostt`, cuyo enlace ahora redirige acá (`#seguimiento`).
+
+- Cuenta **órdenes**, incluidas las correctivas (sin N° de plan). El % del Resumen cuenta **llamados**: por eso los dos porcentajes no son iguales.
+- Muestra la situación a hoy y no depende del selector Corte.
+- Contenido: totales por estatus, tipo de mantenimiento, equipos principales, y detalle con filtros, buscador y CSV.
+- **Equipos principales:** las OM de plan se asignan con `PLANES_SEGUIMIENTO` (N° de plan) y las correctivas con `SEG_UT` (ubicación técnica). Una ubicación general, como la usina, no se asigna a una máquina.
+- Usa las mismas listas que el resto del tablero: `OM_ANULADAS`, `RELEVAMIENTO` y `PLANES_EXCLUIDOS`.
