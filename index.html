@@ -55,14 +55,24 @@
   .corte select{padding:5px 9px;}
 
   /* Tabs */
-  nav.tabs{display:flex;flex-wrap:wrap;row-gap:2px;gap:4px;overflow-x:auto;padding-bottom:2px;margin-bottom:18px;border-bottom:1px solid var(--border);scrollbar-width:thin;}
-  .tab-group{display:flex;align-items:flex-end;gap:2px;padding-left:10px;margin-left:6px;border-left:1px solid var(--border);}
-  .tab-group:first-child{border-left:none;margin-left:0;padding-left:0;}
-  .tab-group-label{font-size:11px;color:var(--text-faint);align-self:center;margin-right:6px;white-space:nowrap;}
-  .tab{appearance:none;border:none;background:none;cursor:pointer;font-family:inherit;font-size:13px;color:var(--text-muted);padding:8px 10px 9px;border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+  .tabs-main{display:flex;gap:4px;border-bottom:1px solid var(--border-strong);margin-bottom:12px;}
+  .tab{appearance:none;border:none;background:none;cursor:pointer;font-family:inherit;font-size:14.5px;font-weight:500;color:var(--text-muted);padding:9px 16px 10px;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;}
   .tab:hover{color:var(--text);}
-  .tab.active{color:var(--accent-strong);border-bottom-color:var(--accent);font-weight:600;}
-  .tab .pct{font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;background:var(--neutral-chip);color:var(--text-muted);}
+  .tab.active{color:var(--accent-strong);border-bottom-color:var(--accent);font-weight:700;}
+  .tab.interno{margin-left:auto;font-size:12px;font-weight:400;color:var(--text-muted);padding:9px 10px 10px;display:inline-flex;align-items:center;gap:5px;}
+  .tab.interno.active{color:var(--accent-strong);font-weight:600;}
+  .temas-lab{margin:0 0 6px;font-size:12px;color:var(--text-muted);}
+  .temas-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px;margin-bottom:20px;}
+  .tema-btn{appearance:none;font-family:inherit;cursor:pointer;min-width:0;height:62px;padding:6px 4px 5px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);box-shadow:var(--shadow);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;}
+  .tema-btn .tn{font-size:11px;font-weight:500;line-height:1.2;height:2.4em;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .tema-btn .pct{font-size:11px;font-weight:600;line-height:1.3;padding:1px 7px;border-radius:999px;background:var(--neutral-chip);color:var(--text-muted);}
+  .tema-btn:hover{border-color:var(--accent);background:var(--surface-alt);}
+  .tema-btn.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);}
+  .tema-btn.active .tn{font-weight:700;color:var(--accent-strong);}
+  .tema-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .tabs .pct.good{background:var(--success-soft);color:var(--success);} .tabs .pct.mid{background:var(--warning-soft);color:var(--warning);} .tabs .pct.bad{background:var(--danger-soft);color:var(--danger);}
+  @media (max-width:940px){.temas-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));}}
+  @media (max-width:620px){.tabs-main{flex-wrap:wrap;gap:0;}.tab{font-size:13px;padding:8px 9px 9px;}.tab.interno{padding:8px 9px 9px;}}
   .pct.good{background:var(--success-soft);color:var(--success);} .pct.mid{background:var(--warning-soft);color:var(--warning);} .pct.bad{background:var(--danger-soft);color:var(--danger);}
 
   /* KPIs */
@@ -156,7 +166,6 @@
     .tema-late{text-align:left;}
   }
   @media (max-width:560px){
-    nav.tabs{flex-wrap:nowrap;}
     .shell{padding:14px 12px 48px;}
     .kpi-value{font-size:23px;}
     #sheetUrl{width:100%;max-width:none;}
@@ -307,7 +316,7 @@
     <label class="corte solo-corte">Corte <select id="corteSelect" aria-label="Fecha de corte"></select></label>
   </div>
 
-  <nav class="tabs" id="tabs" aria-label="Temas"></nav>
+  <nav class="tabs" id="tabs" aria-label="Vistas y temas"></nav>
   <main id="view"></main>
   <footer id="footer"></footer>
 </div>
@@ -922,18 +931,23 @@ const nivel = (x) => x === null ? "" : x >= 0.95 ? "good" : x >= 0.85 ? "mid" : 
 const color = (x) => x === null ? "var(--border-strong)" : x >= 0.95 ? "var(--success-mid)" : x >= 0.85 ? "var(--warning-mid)" : "var(--danger-mid)";
 
 /* ---------- Pestañas ---------- */
+/* Nombre corto para los botones de tema: el nombre completo se ve al pasar el mouse y al abrir el tema.
+   Clave = tema sin acentos ni mayúsculas. Un tema que no esté acá se muestra con su nombre tal cual. */
+const TEMA_CORTO = {
+  "inspeccion de gasoducto": "Inspección gasoducto", "inspeccion de cruces": "Inspección cruces", "inspeccion emed y pm": "Inspección EMED y PM",
+  "calibracion de instrumentos": "Calibración Instrum.", "mtto de valvulas reguladoras": "Válvulas Reguladoras", "mtto bancos de bateria": "Bancos de Batería",
+  "mtto motogeneradores": "Mtto Motogen.", "mtto sistema de control": "Sistema de Control", "mtto sist neumatico": "Sistema Neumático"
+};
 function renderTabs(){
-  const grupos = {};
-  M.temas.forEach(t => (grupos[M.grupoDe(t)] = grupos[M.grupoDe(t)] || []).push(t));
-  const mk = (n, pct) => `<button class="tab${state.vista === n ? " active" : ""}" data-v="${esc(n)}">${esc(n)}${pct !== undefined ? `<span class="pct ${nivel(pct)}">${pctTxt(pct)}</span>` : ""}</button>`;
-  let h = `<div class="tab-group">${mk("Resumen")}${mk("Vista anual")}${mk(V_SEG)}${mk("Backlog")}</div>`;
-  GRUPOS.concat(Object.keys(grupos).filter(g => !GRUPOS.includes(g))).forEach(g => {
-    if (!grupos[g]) return;
-    h += `<div class="tab-group"><span class="tab-group-label">${esc(g)}</span>${grupos[g].map(t => mk(t, agg(M.planes.filter(p => p.tema === t)).pct)).join("")}</div>`;
-  });
-  h += `<div class="tab-group">${mk("Control de datos")}</div>`;
-  $("tabs").innerHTML = h;
-  $("tabs").querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => irA(b.dataset.v)));
+  const act = (n) => state.vista === n ? " active" : "", cur = (n) => state.vista === n ? ' aria-current="page"' : "";
+  const mk = (n) => `<button type="button" class="tab${act(n)}" data-v="${esc(n)}"${cur(n)}>${esc(n)}</button>`;
+  const bt = (t) => { const pct = agg(M.planes.filter(p => p.tema === t)).pct, txt = pctTxt(pct);
+    return `<button type="button" class="tema-btn${act(t)}" data-v="${esc(t)}" title="${esc(t)}" aria-label="${esc(t)}: ${pct === null ? "sin llamados vencidos" : txt}"${cur(t)}><span class="tn">${esc(TEMA_CORTO[nf(t)] || t)}</span><span class="pct ${nivel(pct)}">${txt}</span></button>`; };
+  $("tabs").innerHTML = `<div class="tabs-main">${["Resumen", "Vista anual", V_SEG, "Backlog"].map(mk).join("")}
+      <button type="button" class="tab interno${act("Control de datos")}" data-v="Control de datos" title="Revisión de la carga de datos"${cur("Control de datos")}><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h6M12 4h2M2 12h2M8 12h6"/><circle cx="10" cy="4" r="2"/><circle cx="6" cy="12" r="2"/></svg>Control de datos</button></div>
+    <p class="temas-lab">Cumplimiento por tema</p>
+    <div class="temas-grid" style="--cols:${Math.max(6, Math.ceil(M.temas.length / 2))}">${M.temas.map(bt).join("")}</div>`;
+  $("tabs").querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => irA(b.dataset.v)));
 }
 function irA(v){ state.vista = v; saveCfg({ vista: v }); render(); window.scrollTo({ top: 0 }); }
 
