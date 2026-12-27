@@ -640,14 +640,21 @@ const dias = (a, b) => { const A = a.split("-").map(Number), B = b.split("-").ma
 const fmtF = (s) => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}` : "";
 
 /* ---------- Corte ---------- */
-function corteInfo(){
-  const hoy = new Date(), anio = hoy.getFullYear();
+/* AÑO FIJO: el tablero muestra este año aunque cambie el calendario (dic-2026: fijo en 2026 hasta definir
+   cómo se muestran 2025 y 2027). Terminado ese año, la vista "Hoy" pasa a ser el cierre al 31/12.
+   Con null vuelve a seguir el año en curso. */
+const ANIO_FIJO = 2026;
+function anioCerrado(){ return ANIO_FIJO !== null && new Date().getFullYear() > ANIO_FIJO; }
+
+function corteInfo(sel = state.corte){
+  const hoy = new Date(), anio = ANIO_FIJO !== null ? ANIO_FIJO : hoy.getFullYear();
+  if (sel === "hoy" && anioCerrado()) return { anio, fecha: `${anio}-12-31`, mes: 11, hoy: false, vencHasta: `${anio}-12-31`, txt: `al cierre de ${anio}` };
   /* Margen de cierre: con el corte "Hoy" el mes en curso no se considera vencido (las OM se suelen
      cerrar cerca de fin de mes). Vence lo programado hasta el último día del mes anterior.
      Con el corte "Cierre de mes" vence todo lo programado hasta el último día de ese mes. */
-  if (state.corte === "hoy") return { anio, fecha: iso(hoy), mes: hoy.getMonth(), hoy: true,
+  if (sel === "hoy") return { anio, fecha: iso(hoy), mes: hoy.getMonth(), hoy: true,
     vencHasta: iso(new Date(anio, hoy.getMonth(), 0)), txt: `a hoy (${MESES[hoy.getMonth()]} en curso como pendiente)` };
-  const m = +state.corte;
+  const m = +sel;
   const f = iso(new Date(anio, m + 1, 0));
   return { anio, fecha: f, mes: m, hoy: false, vencHasta: f, txt: `al cierre de ${MESES[m]}` };
 }
@@ -1659,7 +1666,7 @@ const segF = { eq: "", planta: "", origen: "", sector: "", tipo: "", clase: "", 
 
 /* ---------- Modelo: una fila por OM ---------- */
 function modeloSeguimiento(){
-  const hoy = iso(new Date()), A = hoy.slice(0, 4), iniMes = hoy.slice(0, 7) + "-01";
+  const C = corteInfo("hoy"), hoy = C.fecha, A = String(C.anio);
   const nut = (u) => String(u || "").trim().toUpperCase();
   const exclPlan = new Set(PLANES_EXCLUIDOS.map(x => x.plan));
   const mk = (r) => {
@@ -1707,7 +1714,7 @@ function modeloSeguimiento(){
   }
   const vivas = filas.filter(o => o.relev || !OM_ANULADAS.has(o.om));
   const lista = vivas.filter(o => o.est !== "EXCLUIR");
-  lista.forEach(o => { o.venc = !!o.ff && o.ff < iniMes && o.est !== "CERRADA"; });   // el mes en curso no se considera vencido
+  lista.forEach(o => { o.venc = !!o.ff && o.ff <= C.vencHasta && o.est !== "CERRADA"; });   // el mes en curso no se considera vencido
   return { hoy, A, lista, anuladas: filas.length - vivas.length, excluidas: vivas.length - lista.length, quitadas };
 }
 
@@ -1732,7 +1739,7 @@ function renderSeguimiento(){
   const uni = (f) => [...new Set(L.map(f).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
   const campo = (id, lab, html) => `<div class="field-group"><label for="${id}">${lab}</label>${html}</div>`;
   $("view").innerHTML = `
-    <div class="view-head"><h2>Seguimiento de órdenes de mantenimiento</h2><p>Situación a hoy, ${segFecha(S.hoy)}. Cuenta órdenes, incluidas las correctivas; el cumplimiento del plan está en Resumen.</p></div>
+    <div class="view-head"><h2>Seguimiento de órdenes de mantenimiento</h2><p>Situación ${anioCerrado() ? "al cierre" : "a hoy"}, ${segFecha(S.hoy)}. Cuenta órdenes, incluidas las correctivas; el cumplimiento del plan está en Resumen.</p></div>
     <section class="kpi-row">
       <div class="kpi-card k-accent"><p class="kpi-label">Órdenes</p><p class="kpi-value" id="sgTot">${L.length}</p><p class="kpi-sub">${corr.length} sin plan (correctivas)</p></div>
       <div class="kpi-card k-success"><p class="kpi-label">Cerradas</p><p class="kpi-value" id="sgCer">${n("CERRADA")}</p><p class="kpi-sub">${segPct(n("CERRADA"), L.length)} de las órdenes</p></div>
@@ -1860,7 +1867,7 @@ function render(){
 
 function llenarCorte(){
   const sel = $("corteSelect");
-  sel.innerHTML = `<option value="hoy">Hoy</option>` + MESES.map((m, i) => `<option value="${i}">Cierre de ${m}</option>`).join("");
+  sel.innerHTML = `<option value="hoy">${anioCerrado() ? "Cierre del año" : "Hoy"}</option>` + MESES.map((m, i) => `<option value="${i}">Cierre de ${m}</option>`).join("");
   sel.value = state.corte;
   sel.addEventListener("change", () => { state.corte = sel.value; render(); });
 }

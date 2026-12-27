@@ -74,3 +74,7 @@ La pestaña **Seguimiento OM** reemplaza al tablero `jostt`, cuyo enlace ahora r
 - Contenido: totales por estatus, tipo de mantenimiento, equipos principales, y detalle con filtros, buscador y CSV.
 - **Equipos principales:** las OM de plan se asignan con `PLANES_SEGUIMIENTO` (N° de plan) y las correctivas con `SEG_UT` (ubicación técnica). Una ubicación general, como la usina, no se asigna a una máquina.
 - Usa las mismas listas que el resto del tablero: `OM_ANULADAS`, `RELEVAMIENTO` y `PLANES_EXCLUIDOS`.
+
+## Año fijo (dic-2026)
+
+La constante `ANIO_FIJO` deja el tablero en un año aunque cambie el calendario. Hoy vale `2026`. Terminado ese año, el corte "Hoy" pasa a llamarse "Cierre del año" y todo se calcula al 31/12. Seguimiento OM cuenta todas las órdenes de la hoja, sin separar por año de inicio. Con `null` el tablero vuelve a seguir el año en curso.
