@@ -492,6 +492,25 @@ const OM_ANULADAS = new Set([
   "101206410","101206411","101206412","101206413","101206414"
 ]);
 /* =========================================================
+   REVISIÓN DE OM (28/12/2026) — decisión OM por OM; prevalece sobre la bajada de SAP y sobre el relevamiento.
+   - OM_REV_ELIMINAR : no se muestran ni cuentan en ninguna pestaña.
+   - OM_REV_CUMPLIDA : cuentan como cerradas aunque en SAP sigan abiertas (cierre pendiente en SAP).
+   Para sumar una, agregar su N° de OM a la lista.
+   ========================================================= */
+const OM_REV_ELIMINAR = new Set([
+  "101143732","101143737","101190373","101192467","101208375","101219937","101221582","101206117",
+  "101206118","101206119","101206120","101205958","101206121","101206123","101206124","101206125",
+  "101208154","101189960","101189961","101189962","101189963"
+]);
+const OM_REV_CUMPLIDA = new Set([
+  "101207747","101207748","101207749","101213421","101213424","101213427","101213430","101195790",
+  "101195791","101195792","101195793","101213422","101213425","101213428","101213431","101200588",
+  "101200589","101200590","101200591"
+]);
+const OM_REV_NOTA = "cumplida · revisión 28/12/2026";
+const omEliminada = (r) => OM_REV_ELIMINAR.has(numEq(pick(r, "N° OM", "OM")));
+
+/* =========================================================
    RELEVAMIENTO DE PLANES (nov-2026, "Observaciones de Planes")
    Ajustes confirmados en campo que prevalecen sobre la bajada de SAP, solo para el año RELEV_ANIO.
    - eliminar  : plan no activo o con error a corregir → no se muestra ni cuenta.
@@ -688,7 +707,7 @@ function construir(){
 
   const sinActividad = new Map(), eliminados = new Set();
   /* Relevamiento nov-2026 (solo para su año) */
-  const RV = A === RELEV_ANIO ? RELEVAMIENTO : [];
+  const RV = A === RELEV_ANIO ? RELEVAMIENTO.filter(x => !OM_REV_ELIMINAR.has(x.om)) : [];
   const nut = (u) => String(u || "").trim().toUpperCase();
   const rvElim = new Set(RV.filter(x => x.accion === "eliminar").map(x => x.plan).concat(PLANES_EXCLUIDOS.map(x => x.plan)));
   const rvDif = new Set(RV.filter(x => x.accion === "2027").map(x => x.plan));
@@ -730,6 +749,7 @@ function construir(){
 
   const fuera = new Map(), correctivas = [], excluidas = [], anuladas = [], validas = [];
   raw.om.forEach(r => {
+    if (omEliminada(r)) return;                                          // revisión de OM: eliminar del tablero
     const o = {
       om: numEq(pick(r, "N° OM", "OM")), clase: String(pick(r, "Clase OM")), ut: String(pick(r, "Ubicación Técnica", "Ubicacion Tecnica")),
       fi: fecha(pick(r, "Fecha Inicio")), ff: fecha(pick(r, "Fecha Fin")), desc: String(pick(r, "Descripción", "Descripcion")), sap: String(pick(r, "Estatus")).trim().toUpperCase(),
@@ -744,6 +764,7 @@ function construir(){
              (o.fi.slice(0, 4) === A || (+o.fi.slice(0, 4) === +A - 1 && o.est !== "EXCLUIR"))){
       relevAplicar(o, rvPlan.get(o.plan)); relevOM.push(o);              // ajuste por plan: lo no cerrado del año pasa a la acción del relevamiento
     }
+    if (OM_REV_CUMPLIDA.has(o.om) && o.est !== "CERRADA"){ o.est = "CERRADA"; o.rev = OM_REV_NOTA; }
     if (o.est === "EXCLUIR"){ if (o.fi.slice(0, 4) === A) excluidas.push(o); return; }
     validas.push(o);
     if (!o.plan){ if (o.fi.slice(0, 4) === A) correctivas.push(o); return; }
@@ -1169,6 +1190,7 @@ function renderControl(){
       <div class="kpi-card k-danger"><p class="kpi-label">OM anuladas (generadas de más)</p><p class="kpi-value">${M.anuladas.length}</p><p class="kpi-sub">de ${OM_ANULADAS.size} en la lista de anulación · fuera del cálculo</p></div>
       <div class="kpi-card"><p class="kpi-label">OM excluidas (NEJE / BLOQ)</p><p class="kpi-value">${M.excluidas.length}</p><p class="kpi-sub">no ejecutadas o bloqueadas · fuera del cálculo</p></div>
       <div class="kpi-card"><p class="kpi-label">Planes plurianuales sin actividad en ${M.C.anio}</p><p class="kpi-value">${M.sinActividad.length}</p><p class="kpi-sub">según "Próxima actividad" · fuera del cálculo</p></div>
+      <div class="kpi-card"><p class="kpi-label">Revisión de OM (28/12/2026)</p><p class="kpi-value">${OM_REV_ELIMINAR.size + OM_REV_CUMPLIDA.size}</p><p class="kpi-sub">${OM_REV_ELIMINAR.size} eliminadas del tablero · ${OM_REV_CUMPLIDA.size} pasadas a cumplidas</p></div>
       <div class="kpi-card"><p class="kpi-label">Planes marcados "eliminar plan"</p><p class="kpi-value">${M.eliminados}</p><p class="kpi-sub">obsoletos o eliminados por el relevamiento (${M.relev.elim}) · fuera del cálculo</p></div>
       <div class="kpi-card"><p class="kpi-label">Planes con frecuencia a acomodar en 2027</p><p class="kpi-value">${M.relev.difN}</p><p class="kpi-sub">relevamiento nov-2026 · fuera de ${M.C.anio}</p></div>
       <div class="kpi-card k-warning"><p class="kpi-label">OM de planes que no tocan este año</p><p class="kpi-value">${M.sinActividad.reduce((s, x) => s + x.oms.length, 0)}</p><p class="kpi-sub">revisar fecha de próxima actividad o la OM</p></div>
@@ -1404,9 +1426,9 @@ const mesDe = (f) => +f.slice(5, 7) - 1;
    - Reprogramado: R en el mes original y ↻ en el mes de la Fecha Fin (nueva fecha). Si pasa al año siguiente se indica al final.
    - Vencido sin cerrar: ✕ · Por vencer: • · Excedente sobre la frecuencia: – (no cuenta). */
 function marcasLlamado(l){
-  const rv = [...new Set(l.oms.map(o => o.relev).filter(Boolean))];
+  const rv = [...new Set(l.oms.map(o => o.relev ? "Relevamiento nov-2026: " + o.relev : o.rev ? "OM " + o.om + " " + o.rev : "").filter(Boolean))];
   const ms = marcasLlamado0(l);
-  if (rv.length) ms.forEach(m => { m.tit += ` · Relevamiento nov-2026: ${rv.join(" / ")}`; m.rv = true; });
+  if (rv.length) ms.forEach(m => { m.tit += ` · ${rv.join(" / ")}`; m.rv = true; });
   return ms;
 }
 function marcasLlamado0(l){
@@ -1686,12 +1708,12 @@ function modeloSeguimiento(){
           : ["PM08", "PM09", "PM16"].includes(clase) ? "Correctivo" : "Sin clasificar",
       tema: !plan ? "Correctivo (sin plan)" : M.temaPlan.get(plan) || "Plan fuera del listado" };
   };
-  let filas = raw.om.map(mk).filter(o => !exclPlan.has(o.plan));
+  let filas = raw.om.filter(r => !omEliminada(r)).map(mk).filter(o => !exclPlan.has(o.plan));
   let quitadas = 0;
   if (A === RELEV_ANIO){
     const act = (x) => x.accion === "realizado" || x.accion === "pendiente";
     const fuera = new Set(RELEVAMIENTO.filter(x => x.accion === "eliminar" || x.accion === "2027").map(x => x.plan));
-    const porOM = new Map(RELEVAMIENTO.filter(x => x.om && act(x)).map(x => [x.om, x]));
+    const porOM = new Map(RELEVAMIENTO.filter(x => x.om && act(x) && !OM_REV_ELIMINAR.has(x.om)).map(x => [x.om, x]));
     const porPlan = new Map(RELEVAMIENTO.filter(x => !x.om && act(x)).map(x => [x.plan, x]));
     const ajustar = (o, x) => {
       o.relev = x.nota;
@@ -1717,6 +1739,7 @@ function modeloSeguimiento(){
     });
     filas = out;
   }
+  filas.forEach(o => { if (OM_REV_CUMPLIDA.has(o.om) && o.est !== "CERRADA"){ o.est = "CERRADA"; o.rev = OM_REV_NOTA; } });
   const vivas = filas.filter(o => o.relev || !OM_ANULADAS.has(o.om));
   const lista = vivas.filter(o => o.est !== "EXCLUIR");
   lista.forEach(o => { o.venc = !!o.ff && o.ff <= C.vencHasta && o.est !== "CERRADA"; });   // el mes en curso no se considera vencido
@@ -1844,7 +1867,7 @@ function segTabla(){
   if (segF.equipo){ const [p, e] = segF.equipo.split("|"); $("sgEqF").innerHTML = `Equipo: <b>${esc(e)} · ${esc(p)}</b> <button class="btn" type="button" id="sgEqX">Quitar</button>`; $("sgEqX").addEventListener("click", () => { segF.equipo = ""; segTabla(); }); }
   $("sgTabla").innerHTML = `<thead><tr>${SEG_CAMPOS.map(([t, k]) => `<th aria-sort="${segF.orden === k ? (segF.dir > 0 ? "ascending" : "descending") : "none"}"><button type="button" data-k="${k}">${t}${segF.orden === k ? (segF.dir > 0 ? " ▲" : " ▼") : ""}</button></th>`).join("")}</tr></thead><tbody>` +
     (l.length ? l.map(o => `<tr><td>${esc(o.sector)}</td><td class="mono">${esc(o.om)}</td><td>${esc(o.tipo)}</td><td>${esc(o.clase)}</td><td class="mono">${esc(o.ut)}</td><td class="mono">${segFecha(o.fi)}</td><td class="mono">${segFecha(o.ff)}</td><td class="sg-txt">${esc(o.desc)}</td><td>${esc(o.resp)}</td>
-      <td><span class="chip ${chip[o.est] || ""}" title="SAP: ${esc(o.sap || "—")}">${esc(SEG_NOM[o.est] || o.est)}</span>${o.venc ? ` <span class="chip late">vencida</span>` : ""}${o.relev ? `<div class="caso" title="${esc(o.relev)}">relevamiento nov-2026</div>` : ""}</td>
+      <td><span class="chip ${chip[o.est] || ""}" title="SAP: ${esc(o.sap || "—")}">${esc(SEG_NOM[o.est] || o.est)}</span>${o.venc ? ` <span class="chip late">vencida</span>` : ""}${o.relev ? `<div class="caso" title="${esc(o.relev)}">relevamiento nov-2026</div>` : ""}${o.rev ? `<div class="caso">revisión dic-2026</div>` : ""}</td>
       <td class="mono">${esc(o.plan || "—")}</td><td>${esc(o.tema)}</td><td class="mono">${esc(o.equipo)}</td><td class="sg-txt">${esc(o.com)}</td></tr>`).join("") : `<tr><td colspan="${SEG_CAMPOS.length}"><div class="empty">Sin resultados. Probá limpiar los filtros.</div></td></tr>`) + "</tbody>";
   $("sgTabla").querySelectorAll("th button").forEach(b => b.addEventListener("click", () => { const k = b.dataset.k; if (segF.orden === k) segF.dir *= -1; else { segF.orden = k; segF.dir = 1; } segTabla(); }));
 }
