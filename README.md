@@ -56,7 +56,14 @@ La constante `RELEVAMIENTO` (al principio del script) carga el relevamiento "Obs
 Decisión OM por OM sobre las órdenes abiertas. Prevalece sobre la bajada de SAP y sobre el relevamiento, y se aplica en todas las pestañas.
 
 - `OM_REV_ELIMINAR` (21 OM): no se muestran ni cuentan.
-- `OM_REV_CUMPLIDA` (27 OM: 19 relevamientos UPCCI del plan 29919, 4 mantenimientos menores de EC-4003, EC-4004, SA-4013 y SA-4014, 3 de PC Salliqueló: válvulas reguladoras, iluminación de emergencia y elementos de protección, y la protección anticorrosiva de PC Tratayén): cuentan como cerradas aunque sigan abiertas en SAP. En la Vista anual el ✓ sale en el mes de la Fecha Fin de la bajada, salvo que la OM tenga otra fecha en `OM_REV_FECHA`.
+- `OM_REV_CUMPLIDA` (33 OM: 23 relevamientos UPCCI del plan 29919, 4 mantenimientos menores de EC-4003, EC-4004, SA-4013 y SA-4014, 3 de PC Salliqueló: válvulas reguladoras, iluminación de emergencia y elementos de protección, la protección anticorrosiva de PC Tratayén y la verificación de XNV313 y XNV52001): cuentan como cerradas aunque sigan abiertas en SAP. En la Vista anual el ✓ sale en el mes de la Fecha Fin de la bajada, salvo que la OM tenga otra fecha en `OM_REV_FECHA`.
+
+## Motivo de lo pendiente (dic-2026)
+
+La constante `MOTIVOS` marca las OM abiertas con un color propio y un cartel emergente, en todas las tablas y en la Vista anual. No cambia el cálculo: siguen contando como pendientes. Al cerrarse la OM, la marca desaparece sola.
+
+- **Falta de acceso por superficiario** (violeta): toda OM abierta de la XNV302, por ubicación técnica o descripción.
+- **Falta de medios de acceso en altura** (verde azulado): PSV cuyo Comentario en la bajada menciona "andamio".
 
 ## Cumplimiento por equipo (dic-2026)
 
