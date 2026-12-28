@@ -5,7 +5,6 @@ Cumplimiento de Planes desde Dashboard
 
 Pestaña **Vista anual**. Tiene botones por agrupación de temas y, dentro de cada agrupación, botones por tema. Muestra el despliegue del año en una fila por plan y equipo.
 
-- **Resumen (primera pantalla):** gráfico de barras con todos los temas en escala de 0 a 100 %, de mayor a menor cumplimiento a la fecha, y otro por agrupación. Al tocar una barra se abre su despliegue. Los temas sin llamados vencidos van al final, con "—".
 - **Agrupaciones:** se definen en la constante `AGRUPACIONES` al principio del script. Los temas se comparan con la columna Tema de la hoja de planes, sin distinguir mayúsculas, acentos ni plurales. Si un tema no está en ninguna agrupación, aparece en "Otros temas".
 - **Marcas en cada mes:**
   - ✓ Cumplido, en el mes de la Fecha Fin de la OM cerrada.
@@ -18,6 +17,7 @@ Pestaña **Vista anual**. Tiene botones por agrupación de temas y, dentro de ca
 - Las reprogramaciones que pasan al año siguiente se muestran en la última columna.
 - **OM involucradas:** debajo del N° de plan y del equipo se listan las OM de esa fila, para buscarlas en SAP. El color indica el estado: verde = cerrada, naranja = reprogramada, azul = pendiente, gris = otro estado. Al pasar el mouse se ve el estatus SAP y las fechas de inicio y fin. El buscador también encuentra por N° de OM y el CSV trae la columna OM.
 - El Resumen incluye un panel de cumplimiento por agrupación que lleva a esta vista.
+- En el Resumen, al tocar el % de **Cumplimiento a la fecha** se abre un gráfico con las agrupaciones de 0 a 100 %. Cada barra lleva al despliegue de esa agrupación.
 - **Llamados vencidos pendientes** (Resumen y cada tema): la columna "Grupo planif." trae el grupo de planificación de la OM (columna Grupo de la bajada). Si la OM no lo trae, se usa el GrP de la hoja de planes. También sale en el CSV.
 
 ## Margen de cierre (mes en curso)
