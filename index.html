@@ -648,15 +648,15 @@ function anioCerrado(){ return ANIO_FIJO !== null && new Date().getFullYear() > 
 
 function corteInfo(sel = state.corte){
   const hoy = new Date(), anio = ANIO_FIJO !== null ? ANIO_FIJO : hoy.getFullYear();
-  if (sel === "hoy" && anioCerrado()) return { anio, fecha: `${anio}-12-31`, mes: 11, hoy: false, vencHasta: `${anio}-12-31`, txt: `al cierre de ${anio}` };
+  if (sel === "hoy" && anioCerrado()) return { anio, fecha: `${anio}-12-31`, mes: 11, hoy: false, vencHasta: `${anio}-12-31` };
   /* Margen de cierre: con el corte "Hoy" el mes en curso no se considera vencido (las OM se suelen
      cerrar cerca de fin de mes). Vence lo programado hasta el último día del mes anterior.
      Con el corte "Cierre de mes" vence todo lo programado hasta el último día de ese mes. */
   if (sel === "hoy") return { anio, fecha: iso(hoy), mes: hoy.getMonth(), hoy: true,
-    vencHasta: iso(new Date(anio, hoy.getMonth(), 0)), txt: `a hoy (${MESES[hoy.getMonth()]} en curso como pendiente)` };
+    vencHasta: iso(new Date(anio, hoy.getMonth(), 0)) };
   const m = +sel;
   const f = iso(new Date(anio, m + 1, 0));
-  return { anio, fecha: f, mes: m, hoy: false, vencHasta: f, txt: `al cierre de ${MESES[m]}` };
+  return { anio, fecha: f, mes: m, hoy: false, vencHasta: f };
 }
 
 /* ---------- Modelo ---------- */
@@ -718,7 +718,7 @@ function construir(){
       const clase = String(pick(r, "Clase Plan", "CL OM", "Clase")).trim().toUpperCase();
       const tema = temaDe(r);
       pl = { plan: p, desc: String(pick(r, "Descripción", "Descripcion")), clase, tipo: PREDICTIVAS.includes(clase) ? "Predictivo" : "Preventivo",
-             tema, ut: String(pick(r, "Ubicación técnica", "Ubicacion tecnica")).trim(), filas: 0, frecs: [], proxAnio: false, omsAll: [], oms: [] };
+             tema, ut: String(pick(r, "Ubicación técnica", "Ubicacion tecnica")).trim(), grupo: String(pick(r, "GrP", "Grupo")).trim().toUpperCase(), filas: 0, frecs: [], proxAnio: false, omsAll: [], oms: [] };
       planes.set(p, pl);
       sinActividad.delete(p);
     }
@@ -963,8 +963,7 @@ function irA(v){ state.vista = v; saveCfg({ vista: v }); render(); window.scroll
 function kpis(a){
   return `<section class="kpi-row">
     <div class="kpi-card k-accent"><p class="kpi-label">Cumplimiento a la fecha</p>
-      <p class="kpi-value" style="color:${color(a.pct)}">${pctTxt(a.pct)}</p>
-      <p class="kpi-sub">${a.cum} de ${a.venc} llamados vencidos ${esc(M.C.txt)}</p></div>
+      <p class="kpi-value" style="color:${color(a.pct)}">${pctTxt(a.pct)}</p></div>
     <div class="kpi-card k-success"><p class="kpi-label">Actividades del año</p>
       <div class="kpi-trio">
         <div><span class="n" style="color:var(--success-mid)">${a.nCer}</span><span class="t">Cerradas</span></div>
@@ -1017,11 +1016,17 @@ function pendientes(pls){
   pls.forEach(p => p.llamados.forEach(l => { if (l.cuenta && l.vencido && !l.cumplido) out.push({ p, l, atraso: dias(l.fmin, M.C.fecha) }); }));
   return out.sort((a, b) => b.atraso - a.atraso);
 }
+/* Grupo de planificación: el de las OM del llamado; si la OM no lo trae (relevamiento), el del plan. */
+const GRUPOS_PLANIF = { CTY: "Planta Tratayén", CSA: "Planta Salliqueló", GPM: "Gasoducto GPM", GNK: "Gasoducto GPM (planes anteriores)", IDM: "Ingeniería de Mantenimiento", SIO: "GSAC", TTM: "Taller de Turbinas" };
+function gruposDe(x){
+  const g = [...new Set(x.l.oms.map(o => String(o.grupo || "").trim().toUpperCase()).filter(Boolean))];
+  return g.length ? g : x.p.grupo ? [x.p.grupo] : [];
+}
 function tablaPend(lista, conTema){
   if (!lista.length) return `<div class="empty">No hay llamados vencidos pendientes al corte.</div>`;
   const LIM = 80;
-  return `<div class="tbl-wrap"><table class="simple"><thead><tr>${conTema ? "<th>Tema</th>" : ""}<th>N° Plan</th><th>Actividad</th><th>Equipo / ubicación</th><th>Fecha inicio</th><th>OM</th><th>Atraso</th></tr></thead><tbody>` +
-    lista.slice(0, LIM).map(x => `<tr>${conTema ? `<td>${esc(x.p.tema)}</td>` : ""}<td class="mono">${esc(x.p.plan)}</td><td>${esc(x.l.desc)}</td>
+  return `<div class="tbl-wrap"><table class="simple"><thead><tr>${conTema ? "<th>Tema</th>" : ""}<th>Grupo planif.</th><th>N° Plan</th><th>Actividad</th><th>Equipo / ubicación</th><th>Fecha inicio</th><th>OM</th><th>Atraso</th></tr></thead><tbody>` +
+    lista.slice(0, LIM).map(x => `<tr>${conTema ? `<td>${esc(x.p.tema)}</td>` : ""}<td class="mono">${gruposDe(x).map(g => `<span title="${esc(GRUPOS_PLANIF[g] || g)}">${esc(g)}</span>`).join(" / ") || "—"}</td><td class="mono">${esc(x.p.plan)}</td><td>${esc(x.l.desc)}</td>
       <td class="mono" style="font-size:11.5px">${esc(x.l.eqTxt)}</td><td>${fmtF(x.l.fmin)}</td>
       <td>${x.l.oms.slice(0, 3).map(o => `<span class="mono">${esc(o.om)}</span> <span class="chip${o.est.includes("REPROG") ? " rep" : ""}" title="SAP: ${esc(o.sap)}">${esc(o.est.toLowerCase())}</span>`).join("<br>")}${x.l.oms.length > 3 ? `<br><span class="caso">y ${x.l.oms.length - 3} OM más del mismo equipo y mes</span>` : ""}</td>
       <td><span class="chip late">${x.atraso} días</span></td></tr>`).join("") +
@@ -1029,8 +1034,8 @@ function tablaPend(lista, conTema){
 }
 function csvPend(lista){
   const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
-  const rows = [["Sector","Tema","N° Plan","Tipo","Actividad","Equipo/Ubicación","Fecha inicio","OM","Estatus","Días de atraso"]]
-    .concat(lista.map(x => [x.p.sector, x.p.tema, x.p.plan, x.p.tipo, x.l.desc, x.l.eqTxt, x.l.fmin, x.l.oms.map(o => o.om).join(" "), x.l.oms.map(o => o.est + " (" + o.sap + ")").join(" / "), x.atraso]));
+  const rows = [["Sector","Tema","Grupo planif.","N° Plan","Tipo","Actividad","Equipo/Ubicación","Fecha inicio","OM","Estatus","Días de atraso"]]
+    .concat(lista.map(x => [x.p.sector, x.p.tema, gruposDe(x).join(" / "), x.p.plan, x.p.tipo, x.l.desc, x.l.eqTxt, x.l.fmin, x.l.oms.map(o => o.om).join(" "), x.l.oms.map(o => o.est + " (" + o.sap + ")").join(" / "), x.atraso]));
   const blob = new Blob(["\ufeff" + rows.map(r => r.map(q).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
   a.download = `GPM_llamados_pendientes_${M.C.fecha}.csv`; document.body.appendChild(a); a.click(); a.remove();
