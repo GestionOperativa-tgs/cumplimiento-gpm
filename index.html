@@ -506,10 +506,12 @@ const OM_REV_CUMPLIDA = new Set([
   "101207747","101207748","101207749","101213421","101213424","101213427","101213430","101195790",
   "101195791","101195792","101195793","101213422","101213425","101213428","101213431","101200588",
   "101200589","101200590","101200591",
-  "101210632","101210635","101210631","101210634"   // compresores y secadores de aire PC Salliqueló
+  "101210632","101210635","101210631","101210634",   // compresores y secadores de aire PC Salliqueló
+  "101200329","101203584","101203578"   // válvulas reguladoras, iluminación de emergencia y elementos de protección PC Salliqueló
 ]);
-/* Fecha de cumplimiento informada (si falta, se usa la Fecha Fin de la bajada). Si solo se conoce el mes, va su último día. */
-const OM_REV_FECHA = { "101210632": "2026-11-30", "101210635": "2026-11-30", "101210631": "2026-11-30", "101210634": "2026-11-30" };
+/* Fecha de cumplimiento informada (si falta, se usa la Fecha Fin de la bajada). Si solo se conoce el mes, va su último día (en el mes en curso, el día de la carga). */
+const OM_REV_FECHA = { "101210632": "2026-11-30", "101210635": "2026-11-30", "101210631": "2026-11-30", "101210634": "2026-11-30",
+  "101200329": "2026-12-28", "101203584": "2026-12-28", "101203578": "2026-12-28" };
 const OM_REV_NOTA = "cumplida · revisión 28/12/2026";
 const omEliminada = (r) => OM_REV_ELIMINAR.has(numEq(pick(r, "N° OM", "OM")));
 
