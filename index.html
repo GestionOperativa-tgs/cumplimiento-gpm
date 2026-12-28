@@ -505,8 +505,11 @@ const OM_REV_ELIMINAR = new Set([
 const OM_REV_CUMPLIDA = new Set([
   "101207747","101207748","101207749","101213421","101213424","101213427","101213430","101195790",
   "101195791","101195792","101195793","101213422","101213425","101213428","101213431","101200588",
-  "101200589","101200590","101200591"
+  "101200589","101200590","101200591",
+  "101210632","101210635","101210631","101210634"   // compresores y secadores de aire PC Salliqueló
 ]);
+/* Fecha de cumplimiento informada (si falta, se usa la Fecha Fin de la bajada). Si solo se conoce el mes, va su último día. */
+const OM_REV_FECHA = { "101210632": "2026-11-30", "101210635": "2026-11-30", "101210631": "2026-11-30", "101210634": "2026-11-30" };
 const OM_REV_NOTA = "cumplida · revisión 28/12/2026";
 const omEliminada = (r) => OM_REV_ELIMINAR.has(numEq(pick(r, "N° OM", "OM")));
 
@@ -764,7 +767,7 @@ function construir(){
              (o.fi.slice(0, 4) === A || (+o.fi.slice(0, 4) === +A - 1 && o.est !== "EXCLUIR"))){
       relevAplicar(o, rvPlan.get(o.plan)); relevOM.push(o);              // ajuste por plan: lo no cerrado del año pasa a la acción del relevamiento
     }
-    if (OM_REV_CUMPLIDA.has(o.om) && o.est !== "CERRADA"){ o.est = "CERRADA"; o.rev = OM_REV_NOTA; }
+    if (OM_REV_CUMPLIDA.has(o.om) && o.est !== "CERRADA"){ o.est = "CERRADA"; o.rev = OM_REV_NOTA; if (OM_REV_FECHA[o.om]) o.ff = OM_REV_FECHA[o.om]; }
     if (o.est === "EXCLUIR"){ if (o.fi.slice(0, 4) === A) excluidas.push(o); return; }
     validas.push(o);
     if (!o.plan){ if (o.fi.slice(0, 4) === A) correctivas.push(o); return; }
@@ -1739,7 +1742,7 @@ function modeloSeguimiento(){
     });
     filas = out;
   }
-  filas.forEach(o => { if (OM_REV_CUMPLIDA.has(o.om) && o.est !== "CERRADA"){ o.est = "CERRADA"; o.rev = OM_REV_NOTA; } });
+  filas.forEach(o => { if (OM_REV_CUMPLIDA.has(o.om) && o.est !== "CERRADA"){ o.est = "CERRADA"; o.rev = OM_REV_NOTA; if (OM_REV_FECHA[o.om]) o.ff = OM_REV_FECHA[o.om]; } });
   const vivas = filas.filter(o => o.relev || !OM_ANULADAS.has(o.om));
   const lista = vivas.filter(o => o.est !== "EXCLUIR");
   lista.forEach(o => { o.venc = !!o.ff && o.ff <= C.vencHasta && o.est !== "CERRADA"; });   // el mes en curso no se considera vencido
