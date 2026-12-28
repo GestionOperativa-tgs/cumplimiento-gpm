@@ -1779,23 +1779,17 @@ function modeloSeguimiento(){
       if (x.accion === "realizado"){ o.est = "CERRADA"; if (x.fecha){ o.ff = x.fecha; if (!o.fi) o.fi = x.fecha; } }
       else { o.est = "PENDIENTE"; o.fi = `${A}-12-01`; o.ff = `${A}-12-31`; }
     };
-    const out = [], hallada = new Set();
+    const out = [];
     filas.forEach(o => {
       if (fuera.has(o.plan)){ quitadas++; return; }
       const x = porOM.get(o.om);
-      if (x){ ajustar(o, x); hallada.add(o.om); out.push(o); return; }
+      if (x){ ajustar(o, x); out.push(o); return; }
       if (o.plan && [...porOM.values()].some(z => z.plan === o.plan && z.ut && nut(z.ut) === nut(o.ut))){ quitadas++; return; }   // otra OM del mismo equipo
       const pp = porPlan.get(o.plan), an = o.fi ? o.fi.slice(0, 4) : A;
       if (pp && o.est !== "CERRADA" && (an === A || (+an === +A - 1 && o.est !== "EXCLUIR"))) ajustar(o, pp);
       out.push(o);
     });
-    const nueva = (x) => { const o = mk({ "N° OM": x.om || "s/OM", "Ubicación Técnica": x.ut, "Descripción": `Plan ${x.plan} · OM no incluida en la bajada`, "Estatus": "", "N° Plan": x.plan }); ajustar(o, x); out.push(o); };
-    porOM.forEach((x, om) => { if (!hallada.has(om)) nueva(x); });
-    porPlan.forEach(x => {
-      const del = out.filter(o => o.plan === x.plan);
-      const tiene = del.some(o => o.relev && o.est === (x.accion === "pendiente" ? "PENDIENTE" : "CERRADA"));
-      if (!tiene && !(x.accion === "realizado" && del.some(o => o.est === "CERRADA"))) nueva(x);
-    });
+    /* Los planes del relevamiento cuya OM no está en la bajada no se listan acá (dic-2026): solo cuentan en Resumen y Vista anual. */
     filas = out;
   }
   filas.forEach(o => { if (OM_REV_CUMPLIDA.has(o.om) && o.est !== "CERRADA"){ o.est = "CERRADA"; o.rev = OM_REV_NOTA; if (OM_REV_FECHA[o.om]) o.ff = OM_REV_FECHA[o.om]; } });

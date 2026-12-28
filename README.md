@@ -80,6 +80,7 @@ La pestaña **Seguimiento OM** reemplaza al tablero `jostt`, cuyo enlace ahora r
 
 - Cuenta **órdenes**, incluidas las correctivas (sin N° de plan). El % del Resumen cuenta **llamados**: por eso los dos porcentajes no son iguales.
 - Muestra la situación a hoy y no depende del selector Corte.
+- Lista solo órdenes que están en la bajada. Los planes del relevamiento sin OM en la bajada no aparecen acá, pero siguen contando en Resumen y Vista anual.
 - Contenido: totales por estatus, tipo de mantenimiento, equipos principales, y detalle con filtros, buscador y CSV.
 - **Equipos principales:** las OM de plan se asignan con `PLANES_SEGUIMIENTO` (N° de plan) y las correctivas con `SEG_UT` (ubicación técnica). Una ubicación general, como la usina, no se asigna a una máquina.
 - Usa las mismas listas que el resto del tablero: `OM_ANULADAS`, `RELEVAMIENTO` y `PLANES_EXCLUIDOS`.
