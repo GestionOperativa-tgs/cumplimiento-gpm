@@ -83,7 +83,7 @@ La constante `FRECUENCIA_AJUSTADA` fija la frecuencia de un plan por encima de l
 
 ## Seguimiento OM (dic-2026)
 
-La pestaña **Seguimiento OM** reemplaza al tablero `jostt`, cuyo enlace ahora redirige acá (`#seguimiento`).
+La pestaña **Seguimiento OM** reemplaza al tablero `jostt`. Desde el 29/12/2026 ese repo aloja una réplica con la planilla del otro coordinador, para comparar los dos modelos.
 
 - Cuenta **órdenes**, incluidas las correctivas (sin N° de plan). El % del Resumen cuenta **llamados**: por eso los dos porcentajes no son iguales.
 - Muestra la situación a hoy y no depende del selector Corte.
@@ -94,4 +94,4 @@ La pestaña **Seguimiento OM** reemplaza al tablero `jostt`, cuyo enlace ahora r
 
 ## Año fijo (dic-2026)
 
-La constante `ANIO_FIJO` deja el tablero en un año aunque cambie el calendario. Hoy vale `2026`. Terminado ese año, el corte "Hoy" pasa a llamarse "Cierre del año" y todo se calcula al 31/12. Seguimiento OM cuenta todas las órdenes de la hoja, sin separar por año de inicio. Con `null` el tablero vuelve a seguir el año en curso.
+La constante `ANIO_FIJO` deja el tablero en un año aunque cambie el calendario. Hoy vale `2026`. Terminado ese año, el corte "Hoy" pasa a llamarse "Cierre del año" y todo se calcula al 31/12. Seguimiento OM cuenta solo las órdenes con fecha de inicio en ese año (desde el 29/12/2026; antes contaba todas las de la hoja). Con `null` el tablero vuelve a seguir el año en curso.

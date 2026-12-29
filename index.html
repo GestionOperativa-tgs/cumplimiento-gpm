@@ -1811,9 +1811,10 @@ function modeloSeguimiento(){
   }
   filas.forEach(o => { if (OM_REV_CUMPLIDA.has(o.om) && o.est !== "CERRADA"){ o.est = "CERRADA"; o.rev = OM_REV_NOTA; if (OM_REV_FECHA[o.om]) o.ff = OM_REV_FECHA[o.om]; } });
   const vivas = filas.filter(o => o.relev || !OM_ANULADAS.has(o.om));
-  const lista = vivas.filter(o => o.est !== "EXCLUIR");
+  const validas = vivas.filter(o => o.est !== "EXCLUIR");
+  const lista = validas.filter(o => !o.fi || o.fi.slice(0, 4) === A);   // solo las iniciadas en el año del tablero
   lista.forEach(o => { o.venc = !!o.ff && o.ff <= C.vencHasta && o.est !== "CERRADA"; });   // el mes en curso no se considera vencido
-  return { hoy, A, lista, anuladas: filas.length - vivas.length, excluidas: vivas.length - lista.length, quitadas };
+  return { hoy, A, lista, anuladas: filas.length - vivas.length, excluidas: vivas.length - validas.length, otrosAnios: validas.length - lista.length, quitadas };
 }
 
 const segPct = (n, t) => { const p = t ? n / t * 100 : 0; return p.toFixed(p >= 10 || p === 0 ? 0 : 1).replace(".", ",") + " %"; };
@@ -1837,7 +1838,7 @@ function renderSeguimiento(){
   const uni = (f) => [...new Set(L.map(f).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
   const campo = (id, lab, html) => `<div class="field-group"><label for="${id}">${lab}</label>${html}</div>`;
   $("view").innerHTML = `
-    <div class="view-head"><h2>Seguimiento de órdenes de mantenimiento</h2><p>Situación ${anioCerrado() ? "al cierre" : "a hoy"}, ${segFecha(S.hoy)}. Cuenta órdenes, incluidas las correctivas; el cumplimiento del plan está en Resumen.</p></div>
+    <div class="view-head"><h2>Seguimiento de órdenes de mantenimiento</h2><p>Situación ${anioCerrado() ? "al cierre" : "a hoy"}, ${segFecha(S.hoy)}. Cuenta las órdenes iniciadas en ${S.A}, incluidas las correctivas; el cumplimiento del plan está en Resumen.</p></div>
     <section class="kpi-row">
       <div class="kpi-card k-accent"><p class="kpi-label">Órdenes</p><p class="kpi-value" id="sgTot">${L.length}</p><p class="kpi-sub">${corr.length} sin plan (correctivas)</p></div>
       <div class="kpi-card k-success"><p class="kpi-label">Cerradas</p><p class="kpi-value" id="sgCer">${n("CERRADA")}</p><p class="kpi-sub">${segPct(n("CERRADA"), L.length)} de las órdenes</p></div>
