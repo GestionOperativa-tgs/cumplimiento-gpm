@@ -524,8 +524,7 @@ const OM_ANULADAS = new Set([
    Para sumar una, agregar su N° de OM a la lista.
    ========================================================= */
 const OM_REV_ELIMINAR = new Set([
-  "101143732","101143737","101190373","101192467","101208375","101219937","101221582","101206117",
-  "101206118","101206119","101206120","101205958","101206121","101206123","101206124","101206125",
+  "101143732","101143737","101190373","101192467","101208375","101219937","101221582",
   "101208154","101189960","101189961","101189962","101189963"
 ]);
 const OM_REV_CUMPLIDA = new Set([
@@ -537,7 +536,9 @@ const OM_REV_CUMPLIDA = new Set([
   "101210041",  // protección anticorrosiva PC Tratayén (marzo, fecha de la bajada 05/03/2026)
   "101213423","101213426","101213429","101213432",   // UPCCI programados el 27/12
   "101206042","101206116",   // verificación y ajuste XNV313 y XNV52001
-  "101206122"   // engrase XNV302 (CTEC según revisión del coordinador de mantenimiento)
+  "101206122",   // engrase XNV302 (CTEC según revisión del coordinador de mantenimiento)
+  // repuestas el 29/12/2026: estaban eliminadas y ya figuran cerradas en SAP (8 engrases y la verificación de XNV12001)
+  "101206117","101206118","101206119","101206120","101206121","101206123","101206124","101206125","101205958"
 ]);
 /* Fecha de cumplimiento informada (si falta, se usa la Fecha Fin de la bajada). Si solo se conoce el mes, va su último día (en el mes en curso, el día de la carga). */
 const OM_REV_FECHA = { "101210632": "2026-11-30", "101210635": "2026-11-30", "101210631": "2026-11-30", "101210634": "2026-11-30",
@@ -552,6 +553,15 @@ const MOTIVOS = [
 const motivoDe = (o) => o.est === "CERRADA" ? null : MOTIVOS.find(m => m.cuando(o)) || null;
 /* Atributos del chip de estatus: con motivo, color propio + cartel; sin motivo, el título de siempre */
 const atrMotivo = (m, det) => m ? ` tabindex="0" data-mot="${esc(m.texto)}" data-det="${esc(det)}" aria-label="${esc(m.texto + ". " + det)}"` : ` title="${esc(det)}"`;
+/* OM CERRADAS QUE NO VIENEN EN LA BAJADA (29/12/2026): se agregan a mano, con los datos de la planilla del coordinador.
+   Si una bajada las trae, se usa la de la bajada y la fila de acá deja de tener efecto. */
+const OM_AGREGADAS = [
+  { "Grupo": "GPM", "N° OM": 101146724, "Clase OM": "PM03", "Ubicación Técnica": "CCSA-02000", "Fecha Inicio": "2025-10-15", "Fecha Fin": "2026-04-15",
+    "Descripción": "Mtto PSV-2231 s/TE-IT-M-0108", "Estatus": "CERR NOTI EDET KKMP NLIQ PREC", "N° Plan": 32085, "Comentario": "Agregada a mano: no viene en la bajada", "Equipo": "" },
+  { "Grupo": "GPM", "N° OM": 101086302, "Clase OM": "PM10", "Ubicación Técnica": "TERC-NKTS-AB-PM1002-FS-1111", "Fecha Inicio": "2026-01-15", "Fecha Fin": "2026-01-15",
+    "Descripción": "MTTO FS-1111 EMED 1002", "Estatus": "CERR NOTI EDET KKMP NLIQ PREC", "N° Plan": 31084, "Comentario": "Agregada a mano: no viene en la bajada", "Equipo": "" }
+];
+const conAgregadas = (om) => { const hay = new Set(om.map(r => numEq(pick(r, "N° OM", "OM")))); return om.concat(OM_AGREGADAS.filter(r => !hay.has(String(r["N° OM"])))); };
 const OM_REV_NOTA = "cumplida · revisión 28/12/2026";
 const omEliminada = (r) => OM_REV_ELIMINAR.has(numEq(pick(r, "N° OM", "OM")));
 
@@ -596,13 +606,13 @@ const RELEVAMIENTO = [
   { plan: "32080", ut: "CCSA", om: "", accion: "2027", fecha: "", nota: "OM 2025 cumplida en 2026 · Acomodar la frecuencia para 2027" },
   { plan: "32082", ut: "CCSA", om: "", accion: "2027", fecha: "", nota: "OM 2025 cumplida en 2026 · Acomodar la frecuencia para 2027" },
   { plan: "32084", ut: "CCSA", om: "", accion: "2027", fecha: "", nota: "OM 2025 cumplida en 2026 · Acomodar la frecuencia para 2027" },
-  { plan: "32085", ut: "CCSA", om: "", accion: "pendiente", fecha: "", nota: "No realizado 2025 + NEJE · Pendiente" },
+  { plan: "32085", ut: "CCSA", om: "", accion: "revisar", fecha: "", nota: "Cumplida con la OM 101146724 (cerrada en SAP, no viene en la bajada) · 29/12/2026" },
   { plan: "32086", ut: "CCSA", om: "", accion: "2027", fecha: "", nota: "OM 2025 cumplida en 2026 · Acomodar la frecuencia para 2027" },
   { plan: "32088", ut: "CCSA", om: "", accion: "2027", fecha: "", nota: "OM 2025 cumplida en 2026 · Acomodar la frecuencia para 2027" },
   { plan: "32089", ut: "CCSA", om: "", accion: "2027", fecha: "", nota: "OM 2025 cumplida en 2026 · Acomodar la frecuencia para 2027" },
   { plan: "32092", ut: "CCSA", om: "", accion: "2027", fecha: "", nota: "OM 2025 cumplida en 2026 · Acomodar la frecuencia para 2027" },
   { plan: "32094", ut: "CCSA", om: "", accion: "2027", fecha: "", nota: "OM 2025 cumplida en 2026 · Acomodar la frecuencia para 2027" },
-  { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV12001", om: "101205958", accion: "pendiente", fecha: "", nota: "Pendiente" },
+  { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV12001", om: "101205958", accion: "realizado", fecha: "2026-10-01", nota: "Cerrada en SAP (CERR) · repuesta el 29/12/2026 · fecha programada 01/10/2026" },
   { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV301", om: "101205960", accion: "realizado", fecha: "2026-10-01", nota: "Cerrada en SAP (CTEC) según revisión del coordinador de mantenimiento 28/12/2026 · fecha programada 01/10/2026" },
   { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV302", om: "101205962", accion: "realizado", fecha: "2026-10-01", nota: "Cerrada en SAP (CTEC) según revisión del coordinador de mantenimiento 28/12/2026 · fecha programada 01/10/2026" },
   { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV303", om: "101205964", accion: "realizado", fecha: "2026-10-01", nota: "Cerrada en SAP (CTEC) según revisión del coordinador de mantenimiento 28/12/2026 · fecha programada 01/10/2026" },
@@ -2002,7 +2012,7 @@ async function cargar(){
     const d = await res.json();
     if (!Array.isArray(d.om) || !Array.isArray(d.planes)) throw new Error("la respuesta no trae 'om' y 'planes'");
     if (!d.planes.length) throw new Error("la pestaña Planes está vacía o no existe");
-    raw = { om: d.om, planes: d.planes }; state.fuente = "sheets";
+    raw = { om: conAgregadas(d.om), planes: d.planes }; state.fuente = "sheets";
     const t = d.generado ? new Date(d.generado) : new Date();
     setStatus("ok", `Conectado a ${d.archivo || "Google Sheets"} · leído el ${t.toLocaleDateString("es-AR")} a las ${t.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}`);
     render();
