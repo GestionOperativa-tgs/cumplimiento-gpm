@@ -641,7 +641,7 @@ const RELEVAMIENTO = [
   { plan: "31394", ut: "TERC-NKTS-AB-ME-PM1001", om: "", accion: "eliminar", fecha: "", nota: "Plan Bloqueado · Eliminar del tablero" },
   { plan: "31395", ut: "TERC-NKTS-AB-ME-PM1002", om: "", accion: "pendiente", fecha: "", nota: "Pendiente · Traer a Diciembre 2026?" },
   { plan: "31343", ut: "OCTY", om: "", accion: "pendiente", fecha: "", nota: "Pendiente · Traer a Diciembre 2026?" },
-  { plan: "30180", ut: "TERC-NKTS", om: "", accion: "2027", fecha: "", nota: "OM 2025 cumplida en 2026 · Acomodar la frecuencia para 2027" },
+  { plan: "30180", ut: "TERC-NKTS", om: "", accion: "revisar", fecha: "", nota: "OM 2025 cumplida en 2026, cuenta en 2026 (29/12/2026) · Acomodar la frecuencia para 2027" },
   { plan: "31090", ut: "TERC-NKTS-DE-ME-PM1003", om: "", accion: "eliminar", fecha: "", nota: "No lanzado · Eliminar del tablero" },
   { plan: "31098", ut: "TERC-NKTS-DE-ME-PM1004", om: "", accion: "eliminar", fecha: "", nota: "No lanzado · Eliminar del tablero" },
   { plan: "31442", ut: "TERC-NKTS-DE-ME-PM1003", om: "101209105", accion: "pendiente", fecha: "", nota: "OM 2025 Abierta · Pendiente" },
@@ -724,6 +724,11 @@ function corteInfo(sel = state.corte){
 }
 
 /* ---------- Modelo ---------- */
+/* AÑO DE UNA ORDEN (29/12/2026): una orden de plan que empezó el año anterior y termina en el año del tablero
+   cuenta en este año, porque las reprogramaciones la trajeron a esa línea de tiempo. En el cálculo se ubica en el
+   mes de su Fecha Fin. Las correctivas se toman siempre por su fecha de inicio. */
+const vieneDelAnterior = (o, A) => !!o.plan && !!o.fi && +o.fi.slice(0, 4) === +A - 1 && (o.ff || "").slice(0, 4) === String(A);
+
 function construir(){
   const C = corteInfo(), A = String(C.anio), frac = (C.hoy ? C.mes : C.mes + 1) / 12;   // meses ya vencidos
   const planes = new Map();
@@ -811,6 +816,7 @@ function construir(){
     }
     if (OM_REV_CUMPLIDA.has(o.om) && o.est !== "CERRADA"){ o.est = "CERRADA"; o.rev = OM_REV_NOTA; if (OM_REV_FECHA[o.om]) o.ff = OM_REV_FECHA[o.om]; }
     if (o.est === "EXCLUIR"){ if (o.fi.slice(0, 4) === A) excluidas.push(o); return; }
+    if (!o.relev && vieneDelAnterior(o, A)){ o.fiOrig = o.fi; o.fi = o.ff; }     // cuenta en este año, en el mes en que terminó
     validas.push(o);
     if (!o.plan){ if (o.fi.slice(0, 4) === A) correctivas.push(o); return; }
     const pl = planes.get(o.plan);
@@ -1812,7 +1818,7 @@ function modeloSeguimiento(){
   filas.forEach(o => { if (OM_REV_CUMPLIDA.has(o.om) && o.est !== "CERRADA"){ o.est = "CERRADA"; o.rev = OM_REV_NOTA; if (OM_REV_FECHA[o.om]) o.ff = OM_REV_FECHA[o.om]; } });
   const vivas = filas.filter(o => o.relev || !OM_ANULADAS.has(o.om));
   const validas = vivas.filter(o => o.est !== "EXCLUIR");
-  const lista = validas.filter(o => !o.fi || o.fi.slice(0, 4) === A);   // solo las iniciadas en el año del tablero
+  const lista = validas.filter(o => !o.fi || o.fi.slice(0, 4) === A || vieneDelAnterior(o, A));   // las del año del tablero
   lista.forEach(o => { o.venc = !!o.ff && o.ff <= C.vencHasta && o.est !== "CERRADA"; });   // el mes en curso no se considera vencido
   return { hoy, A, lista, anuladas: filas.length - vivas.length, excluidas: vivas.length - validas.length, otrosAnios: validas.length - lista.length, quitadas };
 }
@@ -1838,7 +1844,7 @@ function renderSeguimiento(){
   const uni = (f) => [...new Set(L.map(f).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
   const campo = (id, lab, html) => `<div class="field-group"><label for="${id}">${lab}</label>${html}</div>`;
   $("view").innerHTML = `
-    <div class="view-head"><h2>Seguimiento de órdenes de mantenimiento</h2><p>Situación ${anioCerrado() ? "al cierre" : "a hoy"}, ${segFecha(S.hoy)}. Cuenta las órdenes iniciadas en ${S.A}, incluidas las correctivas; el cumplimiento del plan está en Resumen.</p></div>
+    <div class="view-head"><h2>Seguimiento de órdenes de mantenimiento</h2><p>Situación ${anioCerrado() ? "al cierre" : "a hoy"}, ${segFecha(S.hoy)}. Cuenta las órdenes de ${S.A}, incluidas las correctivas y las de plan que empezaron en ${S.A - 1} y terminan en ${S.A}; el cumplimiento del plan está en Resumen.</p></div>
     <section class="kpi-row">
       <div class="kpi-card k-accent"><p class="kpi-label">Órdenes</p><p class="kpi-value" id="sgTot">${L.length}</p><p class="kpi-sub">${corr.length} sin plan (correctivas)</p></div>
       <div class="kpi-card k-success"><p class="kpi-label">Cerradas</p><p class="kpi-value" id="sgCer">${n("CERRADA")}</p><p class="kpi-sub">${segPct(n("CERRADA"), L.length)} de las órdenes</p></div>

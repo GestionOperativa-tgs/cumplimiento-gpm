@@ -92,6 +92,13 @@ La pestaña **Seguimiento OM** reemplaza al tablero `jostt`. Desde el 29/12/2026
 - **Equipos principales:** las OM de plan se asignan con `PLANES_SEGUIMIENTO` (N° de plan) y las correctivas con `SEG_UT` (ubicación técnica). Una ubicación general, como la usina, no se asigna a una máquina.
 - Usa las mismas listas que el resto del tablero: `OM_ANULADAS`, `RELEVAMIENTO` y `PLANES_EXCLUIDOS`.
 
+## Órdenes que pasan de un año al otro (29/12/2026)
+
+Una orden **de plan** que empezó el año anterior y termina en el año del tablero (Fecha Fin) cuenta en el año del tablero, porque las reprogramaciones la trajeron a esa línea de tiempo. En el cálculo y en la Vista anual se ubica en el mes de su Fecha Fin. La función es `vieneDelAnterior`.
+
+- Las correctivas se toman siempre por su fecha de inicio: las de 2025 no se muestran.
+- Por esta regla los 34 mantenimientos de TEG (plan 30180) volvieron a contar en 2026. En `RELEVAMIENTO` pasaron de "2027" a "revisar": la frecuencia en SAP se sigue acomodando para 2027.
+
 ## Año fijo (dic-2026)
 
-La constante `ANIO_FIJO` deja el tablero en un año aunque cambie el calendario. Hoy vale `2026`. Terminado ese año, el corte "Hoy" pasa a llamarse "Cierre del año" y todo se calcula al 31/12. Seguimiento OM cuenta solo las órdenes con fecha de inicio en ese año (desde el 29/12/2026; antes contaba todas las de la hoja). Con `null` el tablero vuelve a seguir el año en curso.
+La constante `ANIO_FIJO` deja el tablero en un año aunque cambie el calendario. Hoy vale `2026`. Terminado ese año, el corte "Hoy" pasa a llamarse "Cierre del año" y todo se calcula al 31/12. Seguimiento OM cuenta solo las órdenes de ese año (desde el 29/12/2026; antes contaba todas las de la hoja). Con `null` el tablero vuelve a seguir el año en curso.
