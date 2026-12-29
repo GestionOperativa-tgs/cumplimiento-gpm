@@ -56,7 +56,7 @@ La constante `RELEVAMIENTO` (al principio del script) carga el relevamiento "Obs
 Decisión OM por OM sobre las órdenes abiertas. Prevalece sobre la bajada de SAP y sobre el relevamiento, y se aplica en todas las pestañas.
 
 - `OM_REV_ELIMINAR` (21 OM): no se muestran ni cuentan.
-- `OM_REV_CUMPLIDA` (33 OM: 23 relevamientos UPCCI del plan 29919, 4 mantenimientos menores de EC-4003, EC-4004, SA-4013 y SA-4014, 3 de PC Salliqueló: válvulas reguladoras, iluminación de emergencia y elementos de protección, la protección anticorrosiva de PC Tratayén y la verificación de XNV313 y XNV52001): cuentan como cerradas aunque sigan abiertas en SAP. En la Vista anual el ✓ sale en el mes de la Fecha Fin de la bajada, salvo que la OM tenga otra fecha en `OM_REV_FECHA`.
+- `OM_REV_CUMPLIDA` (34 OM: 23 relevamientos UPCCI del plan 29919, 4 mantenimientos menores de EC-4003, EC-4004, SA-4013 y SA-4014, 3 de PC Salliqueló: válvulas reguladoras, iluminación de emergencia y elementos de protección, la protección anticorrosiva de PC Tratayén, la verificación de XNV313 y XNV52001 y el engrase de XNV302): cuentan como cerradas aunque sigan abiertas en SAP. En la Vista anual el ✓ sale en el mes de la Fecha Fin de la bajada, salvo que la OM tenga otra fecha en `OM_REV_FECHA`.
 
 ## Motivo de lo pendiente (dic-2026)
 

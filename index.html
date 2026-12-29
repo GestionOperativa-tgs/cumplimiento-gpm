@@ -536,7 +536,8 @@ const OM_REV_CUMPLIDA = new Set([
   "101200329","101203584","101203578",   // válvulas reguladoras, iluminación de emergencia y elementos de protección PC Salliqueló
   "101210041",  // protección anticorrosiva PC Tratayén (marzo, fecha de la bajada 05/03/2026)
   "101213423","101213426","101213429","101213432",   // UPCCI programados el 27/12
-  "101206042","101206116"   // verificación y ajuste XNV313 y XNV52001
+  "101206042","101206116",   // verificación y ajuste XNV313 y XNV52001
+  "101206122"   // engrase XNV302 (CTEC según revisión del coordinador de mantenimiento)
 ]);
 /* Fecha de cumplimiento informada (si falta, se usa la Fecha Fin de la bajada). Si solo se conoce el mes, va su último día (en el mes en curso, el día de la carga). */
 const OM_REV_FECHA = { "101210632": "2026-11-30", "101210635": "2026-11-30", "101210631": "2026-11-30", "101210634": "2026-11-30",
@@ -602,9 +603,9 @@ const RELEVAMIENTO = [
   { plan: "32092", ut: "CCSA", om: "", accion: "2027", fecha: "", nota: "OM 2025 cumplida en 2026 · Acomodar la frecuencia para 2027" },
   { plan: "32094", ut: "CCSA", om: "", accion: "2027", fecha: "", nota: "OM 2025 cumplida en 2026 · Acomodar la frecuencia para 2027" },
   { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV12001", om: "101205958", accion: "pendiente", fecha: "", nota: "Pendiente" },
-  { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV301", om: "101205960", accion: "pendiente", fecha: "", nota: "Pendiente" },
-  { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV302", om: "101205962", accion: "pendiente", fecha: "", nota: "Pendiente" },
-  { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV303", om: "101205964", accion: "pendiente", fecha: "", nota: "Pendiente" },
+  { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV301", om: "101205960", accion: "realizado", fecha: "2026-10-01", nota: "Cerrada en SAP (CTEC) según revisión del coordinador de mantenimiento 28/12/2026 · fecha programada 01/10/2026" },
+  { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV302", om: "101205962", accion: "realizado", fecha: "2026-10-01", nota: "Cerrada en SAP (CTEC) según revisión del coordinador de mantenimiento 28/12/2026 · fecha programada 01/10/2026" },
+  { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV303", om: "101205964", accion: "realizado", fecha: "2026-10-01", nota: "Cerrada en SAP (CTEC) según revisión del coordinador de mantenimiento 28/12/2026 · fecha programada 01/10/2026" },
   { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV305", om: "101205966", accion: "realizado", fecha: "2026-10-15", nota: "Realizado 15/10/2026" },
   { plan: "29927", ut: "TERC-NKTS-AB-VALVUL-XNV304", om: "101205968", accion: "realizado", fecha: "2026-10-13", nota: "Realizado 13/10/2026" },
   { plan: "29928", ut: "TERC-NKTS-BC-VALVUL-XNV22001", om: "101205990", accion: "realizado", fecha: "2026-10-01", nota: "Cerrada en SAP (CTEC) · fecha de la bajada 01/10/2026" },
